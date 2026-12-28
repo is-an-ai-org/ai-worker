@@ -1,0 +1,10 @@
+# Copy this file to `.dev.vars` for local development.
+# `.dev.vars` is gitignored — NEVER commit it.
+
+# Required secret. In production set it with:
+#   wrangler secret put NVIDIA_API_KEY
+NVIDIA_API_KEY=
+
+# Optional, local development only. When set to "dev", http://localhost:3000
+# is also accepted as an allowed Origin (in addition to ALLOWED_ORIGIN).
+# ENV_TYPE=dev

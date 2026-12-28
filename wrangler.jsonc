@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "is-an-ai-builder-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+
+  // Replace the placeholder IDs with real values before deploying:
+  //   wrangler d1 create is-an-ai-builder-db
+  //   wrangler kv namespace create AI_CACHE
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "is-an-ai-builder-db",
+      "database_id": "b0f4e013-1bb2-4b29-8f4f-579adc655132",
+      "migrations_dir": "drizzle/migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "AI_CACHE",
+      "id": "c538f3aaff5b4ec3af0e6052b2678dc0"
+    }
+  ],
+
+  // Secrets (never put these in vars): NVIDIA_API_KEY
+  //   wrangler secret put NVIDIA_API_KEY
+  "vars": {
+    "ALLOWED_ORIGIN": "https://is-an.ai",
+    "JWKS_URL": "https://api.is-an.ai/v1/user/auth/jwks",
+    "API_BASE_URL": "https://api.is-an.ai",
+    "DAILY_MSG_LIMIT": "50",
+    "GLOBAL_DAILY_MSG_CAP": "5000",
+    "MAX_PROJECTS_PER_USER": "5",
+    "MAX_TOOL_STEPS": "6",
+    "MAX_PROMPT_CHARS": "4000",
+    "MAX_CONTEXT_MESSAGES": "20",
+    "PROVIDER_TIMEOUT_MS": "90000"
+  }
+}
