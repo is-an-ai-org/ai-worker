@@ -74,20 +74,30 @@ async function fetchOwnedSubdomainsFromApi(env: Bindings, token: string): Promis
  * Returns the lowercased subdomain names the user owns according to the main
  * API (`GET {API_BASE_URL}/v3/domain/my`), using the caller's Bearer token.
  * The result is cached in KV for 60 seconds per user.
+ *
+ * When `requiredSubdomain` is provided and missing from a valid cached list,
+ * the cache is bypassed once and refreshed from the API so newly created
+ * sites can be opened before the TTL expires.
  */
 export async function fetchOwnedSubdomains(
   env: Bindings,
   userId: string,
   token: string,
+  requiredSubdomain?: string,
 ): Promise<Set<string>> {
   const key = cacheKey(userId);
+  const wanted = requiredSubdomain?.toLowerCase();
 
   try {
     const cached = await env.AI_CACHE.get(key);
     if (cached !== null) {
       const parsed: unknown = JSON.parse(cached);
       const names = parseNameList(parsed);
-      if (names !== null) return new Set(names);
+      if (names !== null && (!wanted || names.includes(wanted))) {
+        return new Set(names);
+      }
+      // Cache miss for the requested subdomain (e.g. just created): fall
+      // through to one fresh API fetch and update the cache below.
     }
   } catch {
     // Cache miss/unavailable/malformed: fall through to the API.

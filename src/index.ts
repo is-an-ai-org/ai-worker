@@ -88,7 +88,12 @@ app.post("/projects/:subdomain", authMiddleware, async (c) => {
     });
   }
 
-  const owned = await fetchOwnedSubdomains(c.env, user.userId, c.get("authToken"));
+  const owned = await fetchOwnedSubdomains(
+    c.env,
+    user.userId,
+    c.get("authToken"),
+    subdomain,
+  );
   if (!owned.has(subdomain)) {
     throw new AppError(403, "subdomain_not_owned", "You do not own this subdomain");
   }
