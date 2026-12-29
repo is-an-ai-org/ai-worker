@@ -3,6 +3,22 @@ import type { ProjectFile, ProjectFiles } from "../types";
 export const MAX_FILES_PER_PROJECT = 50;
 export const MAX_TEXT_FILE_BYTES = 1800 * 1024;
 export const MAX_TOTAL_DRAFT_BYTES = 10 * 1024 * 1024;
+/**
+ * Cap for the UTF-8 byte length of JSON.stringify(files) stored in D1.
+ * Leaves ~100 KB of headroom under D1's 2,000,000-byte string/row limit
+ * for the other columns in the row and JSON escaping overhead.
+ */
+export const MAX_SERIALIZED_DRAFT_BYTES = 1_900_000;
+
+function assertSerializedDraftSize(files: ProjectFiles): void {
+  const serializedBytes = utf8Size(JSON.stringify(files));
+  if (serializedBytes > MAX_SERIALIZED_DRAFT_BYTES) {
+    throw new FileValidationError(
+      "draft_too_large",
+      `Serialized draft is ${serializedBytes.toLocaleString()} bytes, exceeding the ${MAX_SERIALIZED_DRAFT_BYTES.toLocaleString()}-byte storage limit. Shorten or split large files and try again.`,
+    );
+  }
+}
 
 export type FileKind = "text" | "binary";
 
@@ -337,6 +353,7 @@ export function validateDraftFiles(files: ProjectFiles): ProjectFiles {
   if (total > MAX_TOTAL_DRAFT_BYTES) {
     throw new FileValidationError("draft_too_large", "Draft exceeds the 10 MB total limit");
   }
+  assertSerializedDraftSize(normalized);
   return normalized;
 }
 
@@ -377,6 +394,7 @@ export function assertDraftLimits(files: ProjectFiles): void {
   if (total > MAX_TOTAL_DRAFT_BYTES) {
     throw new FileValidationError("draft_too_large", "Draft exceeds the 10 MB total limit");
   }
+  assertSerializedDraftSize(files);
 }
 
 export function isImageExtensionAllowed(extension: string): boolean {

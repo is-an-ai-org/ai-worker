@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   FileValidationError,
   MAX_TEXT_FILE_BYTES,
+  assertDraftLimits,
   createTextProjectFile,
   validateDraftFiles,
   validateFilePath,
@@ -89,11 +90,25 @@ describe("draft limits", () => {
     expect(errorCode(() => validateDraftFiles(files))).toBe("file_too_large");
   });
 
+  it("enforces the serialized draft byte limit including JSON escaping", () => {
+    const escapedHeavyHtml = '<a href="a">a</a>\n'.repeat(100_000);
+    const files: ProjectFiles = {
+      "index.html": createTextProjectFile("index.html", escapedHeavyHtml),
+    };
+    expect(errorCode(() => validateDraftFiles(files))).toBe("draft_too_large");
+  });
+
   it("enforces the 10 MB total draft limit", () => {
-    const content = "a".repeat(512 * 1024);
-    // 20 files = exactly 10 MB (allowed); 21 files exceeds the cap.
-    expect(() => validateDraftFiles(makeFiles(20, content))).not.toThrow();
-    expect(errorCode(() => validateDraftFiles(makeFiles(21, content)))).toBe(
+    const overLimit: ProjectFiles = {
+      "index.html": createTextProjectFile("index.html", "ok"),
+      "big.png": {
+        content: "",
+        size: 10 * 1024 * 1024,
+        contentType: "image/png",
+        isBinary: true,
+      },
+    };
+    expect(errorCode(() => assertDraftLimits(overLimit))).toBe(
       "draft_too_large",
     );
   });
