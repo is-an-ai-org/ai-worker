@@ -1,7 +1,7 @@
 import type { ProjectFile, ProjectFiles } from "../types";
 
 export const MAX_FILES_PER_PROJECT = 50;
-export const MAX_TEXT_FILE_BYTES = 512 * 1024;
+export const MAX_TEXT_FILE_BYTES = 1800 * 1024;
 export const MAX_TOTAL_DRAFT_BYTES = 10 * 1024 * 1024;
 
 export type FileKind = "text" | "binary";
@@ -295,7 +295,7 @@ function normalizeBinaryFile(info: ValidatedFilePath, file: ProjectFile): Projec
  * Validates and normalizes a complete draft map:
  * - allowlisted paths/extensions only
  * - at most 50 files
- * - at most 512 KB per text file
+ * - at most 1.8 MB per text file
  * - at most 10 MB total
  */
 export function validateDraftFiles(files: ProjectFiles): ProjectFiles {

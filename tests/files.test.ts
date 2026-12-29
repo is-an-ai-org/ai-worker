@@ -76,7 +76,7 @@ describe("draft limits", () => {
     expect(errorCode(() => validateDraftFiles(files))).toBe("too_many_files");
   });
 
-  it("enforces the 512 KB per-text-file limit", () => {
+  it("enforces the per-text-file limit", () => {
     const files: ProjectFiles = {
       "index.html": createTextProjectFile("index.html", "ok"),
       "big.txt": {
@@ -90,7 +90,7 @@ describe("draft limits", () => {
   });
 
   it("enforces the 10 MB total draft limit", () => {
-    const content = "a".repeat(MAX_TEXT_FILE_BYTES);
+    const content = "a".repeat(512 * 1024);
     // 20 files = exactly 10 MB (allowed); 21 files exceeds the cap.
     expect(() => validateDraftFiles(makeFiles(20, content))).not.toThrow();
     expect(errorCode(() => validateDraftFiles(makeFiles(21, content)))).toBe(
